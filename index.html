@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>Hodgepodge machine</title>
+<style>body{margin:0;background:#101030;color:#fde;font:14px sans-serif;text-align:center}canvas{width:min(90vw,600px);image-rendering:pixelated;border:2px solid #fde;margin-top:8px;cursor:crosshair}label{margin:0 8px}</style>
+<h3>Hodgepodge machine (click the field to drop an ill cell blob)</h3>
+<canvas id=c width=150 height=150></canvas><br>
+<label>k1 <input id=k1 type=range min=1 max=5 value=2></label>
+<label>k2 <input id=k2 type=range min=1 max=5 value=3></label>
+<label>g <input id=g type=range min=5 max=60 value=28></label>
+<button onclick=reset()>random</button>
+<script>
+const N=150,n=100,c=document.getElementById('c'),x=c.getContext('2d'),img=x.createImageData(N,N);
+let s=new Int16Array(N*N),t=new Int16Array(N*N);
+function reset(){for(let i=0;i<N*N;i++)s[i]=Math.random()*(n+1)|0}
+reset();
+c.onclick=e=>{const r=c.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*N|0,cy=(e.clientY-r.top)/r.height*N|0;
+for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)s[((cy+dy+N)%N)*N+(cx+dx+N)%N]=n}
+function step(){const k1=+k1el.value,k2=+k2el.value,g=+gel.value;
+for(let y=0;y<N;y++)for(let X=0;X<N;X++){let A=0,B=0,S=0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=s[((y+j+N)%N)*N+(X+i+N)%N];S+=v;if(v==n)B++;else if(v>0)A++}
+const v=s[y*N+X];let w;
+if(v==0){w=Math.floor(A/k1)+Math.floor(B/k2)}else if(v==n){w=0}else{const a=A-1;w=Math.floor(S/(A+B))+g}
+t[y*N+X]=Math.min(w,n)}
+[s,t]=[t,s]}
+const k1el=document.getElementById('k1'),k2el=document.getElementById('k2'),gel=document.getElementById('g');
+function draw(){for(let i=0;i<N*N;i++){const v=s[i]/n;img.data[4*i]=255*Math.min(1,2*v);img.data[4*i+1]=255*v*v;img.data[4*i+2]=255*(1-v)*.8+40;img.data[4*i+3]=255}x.putImageData(img,0,0)}
+(function loop(){step();draw();requestAnimationFrame(loop)})();
+</script>
